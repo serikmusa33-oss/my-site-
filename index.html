@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ShopKit — шаблон сайта-каталога</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#111;--fg:#eceae4;--mut:#8d8a82;--ln:#2a2a2a;--ac:#c9b98a;--card:#181818;--btn:#eceae4;--btnt:#111}
+:root[data-theme=light]{--bg:#fbf6f3;--fg:#2d2326;--mut:#8a7a7e;--ln:#ecdcd8;--ac:#c4748a;--card:#fff;--btn:#c4748a;--btnt:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif}
+.w{max-width:720px;margin:0 auto;padding:16px}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;margin:0}
+.logo{font:28px Georgia,serif;letter-spacing:.2em;text-transform:uppercase}.tag{color:var(--ac);font-size:11px;letter-spacing:.15em;text-transform:uppercase}
+header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:14px;border-bottom:1px solid var(--ln);margin-bottom:16px}
+a{color:inherit;text-decoration:none}input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;background:transparent;border:1px solid var(--ln);padding:12px;margin:4px 0 10px;border-radius:0}
+select option{color:#000}
+.btn{display:block;width:100%;text-align:center;padding:14px;background:var(--btn);color:var(--btnt);border:0;margin:8px 0;cursor:pointer}
+.btn.o{background:transparent;color:var(--fg);border:1px solid var(--ln)}.btn.s{display:inline-block;width:auto;padding:6px 10px;margin:2px;font-size:13px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}.chip{padding:8px 14px;border:1px solid var(--ln);white-space:nowrap;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}.chip.on{background:var(--btn);color:var(--btnt)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card h3{font-size:16px;text-transform:uppercase;margin:8px 0 2px}
+.ph{aspect-ratio:3/4;background:var(--card);border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden;position:relative}.ph img{width:100%;height:100%;object-fit:cover}
+.sold{position:absolute;top:8px;left:8px;background:var(--bg);padding:2px 8px;font-size:11px}
+.m{color:var(--mut);font-size:13px}.price{font:34px Georgia,serif;margin:12px 0}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}.kv b{display:block;font:18px Georgia,serif;font-weight:400}
+.sec{border-top:1px solid var(--ln);margin-top:22px;padding-top:18px}
+.rv{border:1px solid var(--ln);padding:12px;margin:8px 0}.st{color:var(--ac)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ln);padding:8px 0}
+.tabs{display:flex;gap:6px;margin-bottom:12px}.tabs .chip{flex:1;text-align:center}
+input,select,textarea,.btn,.chip,.rv,.ph{border-radius:14px}.btn{font-weight:600}
+body::before{content:"";position:fixed;top:-10vw;right:-15vw;width:60vw;height:60vw;background:var(--ac);opacity:.14;filter:blur(80px);border-radius:50%;z-index:-1;pointer-events:none}
+.grid{perspective:900px}.card .ph{transition:transform .25s,box-shadow .25s}.card:hover .ph{transform:translateY(-4px) rotateX(3deg);box-shadow:0 14px 30px #0006}
+.hero{display:flex;align-items:center;gap:18px;padding:18px;margin-bottom:16px;border:1px solid var(--ln);border-radius:22px;background:radial-gradient(120% 120% at 0 0,color-mix(in srgb,var(--ac) 22%,transparent),transparent 60%),var(--card)}
+.scene{width:110px;height:110px;flex:none;perspective:500px;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s}
+.cube{width:80px;height:80px;margin:15px;position:relative;transform-style:preserve-3d;animation:sp 14s linear infinite}
+.face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:38px;background:color-mix(in srgb,var(--ac) 20%,var(--card)) center/cover;border:1px solid var(--ac);border-radius:12px;opacity:.93}
+.face:nth-child(1){transform:translateZ(40px)}.face:nth-child(2){transform:rotateY(90deg) translateZ(40px)}.face:nth-child(3){transform:rotateY(180deg) translateZ(40px)}.face:nth-child(4){transform:rotateY(-90deg) translateZ(40px)}.face:nth-child(5){transform:rotateX(90deg) translateZ(40px)}.face:nth-child(6){transform:rotateX(-90deg) translateZ(40px)}
+@keyframes sp{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(-20deg) rotateY(360deg)}}
+.tabs{flex-wrap:wrap}.tabs .chip{padding:8px 4px;font-size:11px}
+</style></head><body><div class="w" id="app"></div>
+<script>
+const K='shopkit-v1';let mem=null;
+const D={cfg:{name:'Мой магазин',tag:'Каталог · Ваш город',wa:'',cur:'₸',pass:'1234',theme:'dark',cube:['🛍️','☕','🌷','👗','🎁','✨'],cubeImg:'',ac:'',about:'Добро пожаловать'},
+cats:['Одежда','Цветы','Другое'],
+items:[{id:1,name:'Пример товара',price:40000,cat:'Одежда',attrs:'Размер: M\nСостояние: 9/10',img:'',sold:false},{id:2,name:'Пример букета',price:15000,cat:'Цветы',attrs:'Высота: 40 см\nСостав: розы',img:'',sold:false}],
+reviews:[]};
+let S;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=S||JSON.parse(JSON.stringify(D));S.cfg={...D.cfg,...S.cfg};
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){alert('Не удалось сохранить (мало места — уберите лишние фото)')}}
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cat='Все',q='',admin=false,tab='items',edit=null,pend='';
+const fmt=n=>Number(n).toLocaleString('ru-RU').replace(/,/g,' ')+' '+S.cfg.cur;
+function wa(t){return S.cfg.wa?'https://wa.me/'+S.cfg.wa.replace(/\D/g,'')+'?text='+encodeURIComponent(t):''}
+function head(back){return `<header><div><div class="logo">${esc(S.cfg.name)}</div><div class="tag">${esc(S.cfg.tag)}</div></div>${back?'<a href="#catalog" class="m">← Каталог</a>':'<a href="#owner" class="m">Владелец</a>'}</header>`}
+function stars(n){return '★'.repeat(n)+'☆'.repeat(5-n)}
+function revs(){const l=S.reviews.filter(r=>r.ok);return `<div class="sec"><h2>Отзывы</h2>${l.length?l.map(r=>`<div class="rv"><span class="st">${stars(r.stars)}</span> <b>${esc(r.name)}</b><div>${esc(r.text)}</div></div>`).join(''):'<p class="m">Пока нет отзывов. Будьте первым!</p>'}
+<h3 style="margin-top:16px">Оставить отзыв</h3><input id="rn" placeholder="Ваше имя"><select id="rs"><option value="5">★★★★★</option><option value="4">★★★★</option><option value="3">★★★</option><option value="2">★★</option><option value="1">★</option></select><textarea id="rt" rows="3" placeholder="Ваш отзыв"></textarea><button class="btn" onclick="addRev()">Отправить</button><p class="m">Отзыв появится после проверки владельцем.</p></div>`}
+function addRev(){const n=$('#rn').value.trim(),t=$('#rt').value.trim();if(!n||!t)return alert('Заполните имя и текст');S.reviews.push({id:Date.now(),name:n,text:t,stars:+$('#rs').value,ok:false});save();alert('Спасибо! Отзыв отправлен на проверку.');$('#rn').value=$('#rt').value=''}
+function catalog(){const l=S.items.filter(i=>(cat=='Все'||i.cat==cat)&&i.name.toLowerCase().includes(q.toLowerCase()));
+return head()+hero()+`<input id="sq" placeholder="Поиск по каталогу" value="${esc(q)}" oninput="q=this.value;go(1)"><div class="chips">${['Все',...S.cats].map(c=>`<span class="chip ${c==cat?'on':''}" onclick="cat='${esc(c)}';go()">${esc(c)}</span>`).join('')}</div><p class="m">${l.filter(i=>!i.sold).length} В НАЛИЧИИ</p><div class="grid">${l.map(i=>`<a class="card" href="#p-${i.id}"><div class="ph">${i.img?`<img src="${i.img}" alt="">`:'🛍️'}${i.sold?'<span class="sold">Продано</span>':''}</div><h3>${esc(i.name)}</h3><div class="m">${esc(i.attrs.split('\n')[0])}</div><b>${fmt(i.price)}</b></a>`).join('')}</div>${l.length?'':'<p class="m">Ничего не найдено</p>'}${revs()}${foot()}`}
+function product(id){const i=S.items.find(x=>x.id==id);if(!i)return head(1)+'<p>Товар не найден</p>';
+const kv=i.attrs.split('\n').filter(x=>x.includes(':')).map(x=>{const [k,...v]=x.split(':');return `<div><span class="m">${esc(k)}</span><b>${esc(v.join(':').trim())}</b></div>`}).join('');
+const link=wa('Здравствуйте! Хочу заказать: '+i.name+' — '+fmt(i.price)),ask=wa('Здравствуйте! Вопрос по товару: '+i.name);
+return head(1)+`<div class="ph" style="aspect-ratio:4/5">${i.img?`<img src="${i.img}" alt="">`:'🛍️'}</div><div class="tag" style="margin-top:14px">${esc(i.cat)}</div><h1 style="text-transform:uppercase;font-size:30px">${esc(i.name)}</h1><div class="price">${fmt(i.price)}</div><div class="kv">${kv}</div>${i.sold?'<p class="m">Товар продан</p>':link?`<a class="btn" href="${link}" target="_blank" rel="noopener">Заказать ↗</a><a class="btn o" href="${ask}" target="_blank" rel="noopener">Спросить продавца</a>`:'<p class="m">Владелец ещё не указал WhatsApp</p>'}${revs()}${foot()}`}
+function owner(){if(!admin)return head(1)+`<h2>Вход для владельца</h2><input id="pw" type="password" placeholder="Пароль"><button class="btn" onclick="login()">Войти</button>`;
+const t=(k,n)=>`<span class="chip ${tab==k?'on':''}" onclick="tab='${k}';edit=null;go()">${n}</span>`;
+let b='';
+if(tab=='items'){const e=edit||{};b=edit?`<h3>${e.id?'Изменить':'Новый товар'}</h3><input id="f1" placeholder="Название" value="${esc(e.name)}"><input id="f2" type="number" placeholder="Цена" value="${e.price??''}"><select id="f3">${S.cats.map(c=>`<option ${c==e.cat?'selected':''}>${esc(c)}</option>`).join('')}</select><textarea id="f4" rows="4" placeholder="Характеристики, по одной на строку:\nРазмер: M\nСостояние: 9/10">${esc(e.attrs)}</textarea><input id="f5" type="file" accept="image/*" onchange="pic(this)"><button class="btn" onclick="saveItem()">Сохранить</button><button class="btn o" onclick="edit=null;go()">Отмена</button>`
+:`<button class="btn" onclick="edit={};pend='';go()">+ Добавить товар</button>`+S.items.map(i=>`<div class="row"><span>${esc(i.name)}<br><span class="m">${fmt(i.price)}${i.sold?' · продано':''}</span></span><span><button class="btn s o" onclick="edit=S.items.find(x=>x.id==${i.id});pend=edit.img;go()">✎</button><button class="btn s o" onclick="tg(${i.id})">${i.sold?'Вернуть':'Продан'}</button><button class="btn s o" onclick="del(${i.id})">✕</button></span></div>`).join('')}
+else if(tab=='bulk')b=bulkUI();
+else if(tab=='rev')b=S.reviews.length?S.reviews.map(r=>`<div class="rv"><span class="st">${stars(r.stars)}</span> <b>${esc(r.name)}</b> <span class="m">${r.ok?'· опубликован':'· ждёт проверки'}</span><div>${esc(r.text)}</div>${r.ok?'':`<button class="btn s" onclick="ok(${r.id})">Опубликовать</button>`}<button class="btn s o" onclick="rd(${r.id})">Удалить</button></div>`).join(''):'<p class="m">Отзывов пока нет</p>';
+else{const c=S.cfg;b=`${look(c)}<label class="m">Название</label><input id="c1" value="${esc(c.name)}"><label class="m">Подзаголовок</label><input id="c2" value="${esc(c.tag)}"><label class="m">WhatsApp (с кодом страны, цифры)</label><input id="c3" value="${esc(c.wa)}" placeholder="77001234567"><label class="m">Валюта</label><input id="c4" value="${esc(c.cur)}"><label class="m">Категории через запятую</label><input id="c5" value="${esc(S.cats.join(', '))}"><label class="m">Стиль</label><select id="c6"><option value="dark">Тёмный (винтаж)</option><option value="light" ${c.theme=='light'?'selected':''}>Светлый (цветы)</option></select><label class="m">Пароль владельца</label><input id="c7" value="${esc(c.pass)}"><button class="btn" onclick="saveCfg()">Сохранить</button><div class="sec"><h3>Передать сайт другому</h3><p class="m">Скопируйте данные и отдайте новому владельцу — он вставит их у себя.</p><button class="btn o" onclick="exp()">Скопировать данные</button><textarea id="imp" rows="3" placeholder="Вставьте данные для импорта"></textarea><button class="btn o" onclick="imp()">Импортировать</button></div>`}
+return head(1)+`<div class="tabs">${t('items','Товары')}${t('bulk','📷 Фото')}${t('rev','Отзывы')}${t('cfg','Настройки')}</div>${b}<button class="btn o" onclick="admin=false;go()">Выйти</button>`}
+let drafts=[];
+const shrink=f=>new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.65))};im.src=r.result};r.readAsDataURL(f)});
+async function bulkPick(el){for(const f of [...el.files].slice(0,20-drafts.length))drafts.push({img:await shrink(f),name:'',price:''});go()}
+function bulkUI(){return `<p class="m">Выберите сразу до 20 фото (сейчас ${drafts.length}/20), впишите название и цену под каждым.</p><input type="file" multiple accept="image/*" onchange="bulkPick(this)"><select id="bc">${S.cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select>`+drafts.map((d,n)=>`<div class="row"><img src="${d.img}" width="64" height="64" style="object-fit:cover;border-radius:10px"><span style="flex:1"><input placeholder="Название" value="${esc(d.name)}" oninput="drafts[${n}].name=this.value"><input type="number" placeholder="Цена" value="${esc(d.price)}" oninput="drafts[${n}].price=this.value"></span><button class="btn s o" onclick="drafts.splice(${n},1);go()">✕</button></div>`).join('')+(drafts.length?`<button class="btn" onclick="bulkSave()">Опубликовать все (${drafts.length})</button>`:'')}
+function bulkSave(){const c=$('#bc').value;let k=0;drafts.forEach((d,n)=>{if(+d.price>0){S.items.unshift({id:Date.now()+n,name:d.name.trim()||'Товар',price:+d.price,cat:c,attrs:'',img:d.img,sold:false});k++}});if(!k)return alert('Впишите цены');drafts=drafts.filter(d=>!(+d.price>0));save();if(!drafts.length)tab='items';go()}
+function hero(){const f=[...S.cfg.cube];while(f.length<6)f.push('✨');const im=S.cfg.cubeImg;return `<div class="hero"><div class="scene" id="sc"><div class="cube">${f.slice(0,6).map(x=>`<div class="face" ${im?`style="background-image:url(${im})"`:''}>${im?'':esc(x)}</div>`).join('')}</div></div><div><h2>${esc(S.cfg.about||'Добро пожаловать')}</h2><p class="m" style="margin:6px 0 0">Выберите товар и закажите в WhatsApp</p></div></div>`}
+function look(c){return `<h3>Оформление</h3><label class="m">Тип бизнеса (подставит категории и 3D-куб)</label><select onchange="preset(this.value)"><option value="">Выбрать…</option><option value="shop">Одежда</option><option value="flowers">Цветы</option><option value="cafe">Кофейня</option><option value="other">Другое</option></select><label class="m">Эмодзи на гранях 3D-куба (6 через пробел)</label><input id="c8" value="${esc(c.cube.join(' '))}"><label class="m">Или своя картинка на гранях</label><input type="file" accept="image/*" onchange="cubePic(this)">${c.cubeImg?`<button class="btn s o" onclick="S.cfg.cubeImg='';save();go()">Убрать картинку</button>`:''}<label class="m">Главный цвет</label><input id="c9" type="color" value="${c.ac||'#c9b98a'}"><label class="m">Приветствие</label><input id="c10" value="${esc(c.about)}"><div class="sec"></div>`}
+async function cubePic(el){if(el.files[0]){S.cfg.cubeImg=await shrink(el.files[0]);save();go()}}
+function preset(k){const P={shop:[['Куртки','Джинсы','Обувь'],['👖','🧥','👟','🕶️','👜','✨'],'dark','#c9b98a','Винтаж и редкие находки'],flowers:[['Розы','Тюльпаны','Букеты','Комнатные'],['🌹','🌷','💐','🪴','🎀','✨'],'light','#c4748a','Свежие цветы каждый день'],cafe:[['Кофе','Десерты','Завтраки','Напитки'],['☕','🥐','🍰','🧁','🍵','✨'],'dark','#d9a066','Уютное место и вкусное меню'],other:[['Товары','Услуги'],['🛍️','🎁','⭐','💎','🧩','✨'],'dark','#8fa8d9','Добро пожаловать']}[k];if(!P)return;S.cats=P[0];Object.assign(S.cfg,{cube:P[1],theme:P[2],ac:P[3],about:P[4],cubeImg:''});save();go()}
+function foot(){const n=S.cfg.wa.replace(/\D/g,'');if(!n)return '';return `<div class="sec hero" style="flex-direction:column;text-align:center;align-items:stretch"><h2>Связаться с нами</h2><p class="m">Ответим на вопросы и поможем с заказом</p><div class="price" style="margin:4px 0">+${n}</div><a class="btn" href="${wa('Здравствуйте! Пишу с сайта '+S.cfg.name)}" target="_blank" rel="noopener">Написать в WhatsApp</a><a class="btn o" href="tel:+${n}">Позвонить</a></div>`}
+function login(){if($('#pw').value===S.cfg.pass){admin=true;go()}else alert('Неверный пароль')}
+function pic(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);pend=c.toDataURL('image/jpeg',.7)};im.src=r.result};r.readAsDataURL(f)}
+function saveItem(){const n=$('#f1').value.trim(),p=+$('#f2').value;if(!n||!p)return alert('Нужны название и цена');const o={name:n,price:p,cat:$('#f3').value,attrs:$('#f4').value,img:pend};if(edit.id)Object.assign(edit,o);else S.items.unshift({id:Date.now(),sold:false,...o});save();edit=null;go()}
+function tg(id){const i=S.items.find(x=>x.id==id);i.sold=!i.sold;save();go()}
+function del(id){if(confirm('Удалить товар?')){S.items=S.items.filter(x=>x.id!=id);save();go()}}
+function ok(id){S.reviews.find(r=>r.id==id).ok=true;save();go()}
+function rd(id){S.reviews=S.reviews.filter(r=>r.id!=id);save();go()}
+function saveCfg(){Object.assign(S.cfg,{name:$('#c1').value,tag:$('#c2').value,wa:$('#c3').value,cur:$('#c4').value,theme:$('#c6').value,pass:$('#c7').value||'1234',ac:$('#c9').value,about:$('#c10').value,cube:$('#c8').value.split(/\s+/).filter(Boolean).slice(0,6)});S.cats=$('#c5').value.split(',').map(x=>x.trim()).filter(Boolean);save();go()}
+function exp(){const t=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert('Скопировано'),()=>{$('#imp').value=t;$('#imp').select()})}
+function imp(){try{S=JSON.parse($('#imp').value);save();go()}catch(e){alert('Неверные данные')}}
+function go(keep){const h=location.hash.slice(1);document.documentElement.dataset.theme=S.cfg.theme;const st=document.documentElement.style;if(S.cfg.ac){st.setProperty('--ac',S.cfg.ac);if(S.cfg.theme=='light')st.setProperty('--btn',S.cfg.ac)}else{st.removeProperty('--ac');st.removeProperty('--btn')}
+$('#app').innerHTML=h.startsWith('p-')?product(h.slice(2)):h=='owner'?owner():catalog();
+if(keep){const e=$('#sq');if(e){e.focus();e.setSelectionRange(q.length,q.length)}}}
+addEventListener('pointermove',e=>{const s=$('#sc');if(s){s.style.setProperty('--ry',(e.clientX/innerWidth-.5)*50+'deg');s.style.setProperty('--rx',(.5-e.clientY/innerHeight)*40+'deg')}});
+addEventListener('hashchange',()=>{scrollTo(0,0);go()});go();
+</script></body></html>
